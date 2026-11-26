@@ -3,3 +3,7 @@ from . import medical_diagnostic_report
 from . import medical_diagnostic_report_template
 from . import medical_report_abstract
 from . import medical_report_category
+from . import medical_procedure_external_request
+from . import medical_procedure_external_request_template
+from . import medical_clinical_impression
+from . import medical_report
