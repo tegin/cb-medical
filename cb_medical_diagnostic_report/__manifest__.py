@@ -16,6 +16,8 @@
         "sequence_parser",
         "medical_encounter_identifier",
         "fs_file",
+        "medical_procedure_external",
+        "medical_clinical_impression",
     ],
     "data": [
         "data/ir_parameter.xml",
@@ -26,7 +28,9 @@
         "views/medical_diagnostic_report_template.xml",
         "views/medical_diagnostic_report.xml",
         "views/medical_report_category.xml",
+        "views/medical_procedure_external_request_template.xml",
         "reports/medical_diagnostic_report_template.xml",
+        "reports/medical_report.xml",
         "wizards/medical_diagnostic_report_expand.xml",
     ],
     "demo": ["demo/medical_diagnostic_report.xml"],

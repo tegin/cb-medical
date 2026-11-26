@@ -7,6 +7,7 @@ import json
 from odoo import tools
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 
 @tagged("-at_install", "post_install")
@@ -201,6 +202,36 @@ class TestCbMedicalDiagnosticReport(TransactionCase):
         self.assertNotEqual(report_duplicate.id, self.report.id)
         self.assertEqual(report_duplicate.fhir_state, "registered")
         self.assertEqual(report_duplicate.encounter_id, self.report.encounter_id)
+
+    def _templates_for_user(self, user):
+        domain = (
+            self.env["medical.patient.create.diagnostic.report"]
+            ._fields["template_id"]
+            .domain
+        )
+        return self.env["medical.diagnostic.report.template"].search(
+            safe_eval(domain, {"uid": user.id})
+        )
+
+    def test_patient_wizard_template_domain(self):
+        user_2 = self.env["res.users"].create(
+            {
+                "name": "Test user 2",
+                "login": "test_report_user_3",
+                "groups_id": [
+                    (4, self.env.ref("medical_base.group_medical_doctor").id)
+                ],
+            }
+        )
+        # user_1 belongs to department_1 (template_1's department): sees both
+        templates_user_1 = self._templates_for_user(self.user_1)
+        self.assertIn(self.template_1, templates_user_1)
+        self.assertIn(self.template_2, templates_user_1)
+        # user_2 doesn't belong to department_1: template_1 is filtered out,
+        # template_2 has no department so it remains visible to everyone
+        templates_user_2 = self._templates_for_user(user_2)
+        self.assertNotIn(self.template_1, templates_user_2)
+        self.assertIn(self.template_2, templates_user_2)
 
     def test_images(self):
         image = tools.file_open(

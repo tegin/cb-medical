@@ -8,6 +8,8 @@ odoo-addon-medical_administration_practitioner_specialty@git+https://github.com/
 odoo-addon-medical_base@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_base
 odoo-addon-medical_certify@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_certify
 odoo-addon-medical_clinical_careplan@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_careplan
+odoo-addon-medical_clinical_condition@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_condition
+odoo-addon-medical_clinical_impression@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_impression
 odoo-addon-medical_clinical_procedure@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_procedure
 odoo-addon-medical_clinical_request_group@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_request_group
 odoo-addon-medical_diagnostic_report@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_diagnostic_report
@@ -15,6 +17,7 @@ odoo-addon-medical_diagnostic_report_encounter@git+https://github.com/tegin/medi
 odoo-addon-medical_financial_coverage@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_financial_coverage
 odoo-addon-medical_medication@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_medication
 odoo-addon-medical_medication_request@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_medication_request
+odoo-addon-medical_procedure_external@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_procedure_external
 odoo-addon-medical_product_request@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_product_request
 odoo-addon-medical_terminology@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_terminology
 odoo-addon-medical_terminology_atc@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_terminology_atc
@@ -40,3 +43,6 @@ odoo-addon-web_history_back@git+https://github.com/tegin/cb-addons.git@16.0#subd
 # kiwi
 odoo-addon-queue_management_display@git+https://github.com/tegin/kiwi.git@16.0#subdirectory=queue_management_display
 odoo-addon-queue_management@git+https://github.com/tegin/kiwi.git@16.0#subdirectory=queue_management
+
+# web
+odoo-addon-web_widget_sub_view@git+https://github.com/OCA/web.git@16.0#subdirectory=setup/web_widget_sub_view
