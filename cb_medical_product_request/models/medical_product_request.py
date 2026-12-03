@@ -14,7 +14,7 @@ class MedicalProductRequest(models.Model):
 
     rate_uom_id = fields.Many2one(compute="_compute_rate_from_specific_rate")
 
-    specific_rate = fields.Float(default=8)
+    specific_rate = fields.Float(default=0)
 
     specific_rate_uom_id = fields.Many2one(
         "uom.uom", default=lambda self: self.env.ref("uom.product_uom_hour").id
