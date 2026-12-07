@@ -40,3 +40,9 @@ class MedicalProductRequestOrder(models.Model):
                     param_obj.get_param("cb.prescription_default_center_id", False)
                 )
                 rec.center_id = self.env["res.partner"].browse(param_id)
+
+    def _get_preview_prescription_report(self):
+        return "cb_medical_product_request.spanish_prescription_report"
+
+    def _get_open_document_report(self):
+        return "cb_medical_product_request.spanish_prescription"
