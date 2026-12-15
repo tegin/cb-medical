@@ -65,16 +65,18 @@ class MedicalProductTemplate(models.Model):
         query = """
                 SELECT DISTINCT {table}.id
                 FROM {from_str}
-                LEFT JOIN "medical_product_template_commercial"
-                ON "medical_product_template_commercial".
-                "product_tmpl_id"="{table}"."id"
-                LEFT JOIN "medical_product_product_commercial"
-                ON "medical_product_product_commercial".
-                "product_tmpl_id"="{table}"."id"
-                {where} (
-                    {rec_name} {operator} {percent} OR
-                    {laboratory_product_name} {operator} {percent} OR
-                    {product_code} {operator} {percent}
+                {where} {table}.id IN (
+                    SELECT "{table}"."id"
+                    FROM "{table}"
+                    WHERE {rec_name} {operator} {percent}
+                    UNION ALL
+                    SELECT "medical_product_template_commercial"."product_tmpl_id"
+                    FROM "medical_product_template_commercial"
+                    WHERE {laboratory_product_name} {operator} {percent}
+                    UNION ALL
+                    SELECT "medical_product_product_commercial"."product_tmpl_id"
+                    FROM "medical_product_product_commercial"
+                    WHERE {product_code} {operator} {percent}
                 )
                 ORDER BY {order}
                 """.format(
