@@ -250,8 +250,18 @@ class MedicalEncounter(models.Model):
             raise ValidationError(
                 _("Something weird happened and the moves are not aligned")
             )
-        company_payments = payments.filtered(lambda r: r.company_id == self.company_id)
-        other_company_payments = payments - company_payments
+        deposit_lines = payments.mapped("pos_order_id.deposit_line_id")
+        invoice_lines = self.env["account.move.line"]
+        for order in sale_orders:
+            if order.third_party_order:
+                sale_move = order.third_party_move_id
+            else:
+                sale_move = order.invoice_ids
+            sale_move = sale_move.filtered(lambda r: r.state == "posted")
+            invoice_lines |= sale_move.line_ids.filtered(
+                lambda r: r.account_id.account_type == "asset_receivable"
+                and not r.reconciled
+            )
         to_reconcile = defaultdict(lambda: self.env["account.move.line"])
         MoveLine = self.env["account.move.line"].with_context(check_move_validity=False)
         move = (
@@ -266,13 +276,38 @@ class MedicalEncounter(models.Model):
                 }
             )
         )
-        for company in other_company_payments.mapped("company_id"):
-            inter_company_payments = other_company_payments.filtered(
+        self._reconcile_lines_with_counterpart(
+            deposit_lines | invoice_lines, move, to_reconcile, MoveLine
+        )
+        move.action_post()
+        for _account, lines in to_reconcile.items():
+            lines.filtered(lambda aml: not aml.reconciled).reconcile()
+        self.reconcile_move_id = move
+
+    def _reconcile_lines_with_counterpart(self, lines, move, to_reconcile, MoveLine):
+        """Build the counterpart entries needed to reconcile ``lines``.
+
+        Lines booked in ``self.company_id`` get their counterpart directly
+        in ``move``. Lines booked in another company are routed through an
+        inter-company move using the ``res.inter.company`` relation between
+        both companies, so an account from another company never ends up
+        in a move posted in ``self.company_id`` (which Odoo forbids).
+        """
+        same_company_lines = lines.filtered(lambda r: r.company_id == self.company_id)
+        other_company_lines = lines - same_company_lines
+        for line in same_company_lines:
+            new_line = MoveLine.create(
+                self._pos_session_counterpart_line_vals(line, move=move)
+            )
+            to_reconcile[line.account_id.id] |= new_line
+            to_reconcile[line.account_id.id] |= line
+        for company in other_company_lines.mapped("company_id"):
+            company_lines = other_company_lines.filtered(
                 lambda r: r.company_id == company
             )
-            for line in inter_company_payments.mapped("pos_order_id.deposit_line_id"):
+            for line in company_lines:
                 to_reconcile[line.account_id.id] |= line
-            amount = sum(inter_company_payments.mapped("amount"))
+            amount = sum(company_lines.mapped("balance"))
             if float_is_zero(amount, precision_rounding=self.currency_id.rounding):
                 continue
             inter_company = self.env["res.inter.company"].search(
@@ -304,7 +339,7 @@ class MedicalEncounter(models.Model):
                     }
                 )
             )
-            for line in inter_company_payments.mapped("pos_order_id.deposit_line_id"):
+            for line in company_lines:
                 new_line = MoveLine.create(
                     self._pos_session_counterpart_line_vals(
                         line, move=inter_company_move
@@ -314,7 +349,7 @@ class MedicalEncounter(models.Model):
             MoveLine.create(
                 self._pos_session_line_vals(
                     inter_company_move,
-                    amount=-amount,
+                    amount=amount,
                     account_id=inter_company.related_account_id.id,
                     name=_("Counterpart intercompany move"),
                 )
@@ -322,39 +357,12 @@ class MedicalEncounter(models.Model):
             MoveLine.create(
                 self._pos_session_line_vals(
                     move,
-                    amount=amount,
+                    amount=-amount,
                     account_id=inter_company.account_id.id,
                     name=_("Counterpart intercompany move from %s") % company.name,
                 )
             )
             inter_company_move.action_post()
-        for line in company_payments.mapped("pos_order_id.deposit_line_id"):
-            new_line = MoveLine.create(
-                self._pos_session_counterpart_line_vals(line, move=move)
-            )
-            to_reconcile[line.account_id.id] |= new_line
-            to_reconcile[line.account_id.id] |= line
-        for order in sale_orders:
-            if order.third_party_order:
-                sale_move = order.third_party_move_id
-            else:
-                sale_move = order.invoice_ids
-            sale_move = sale_move.filtered(lambda r: r.state == "posted")
-            if not sale_move:
-                continue
-            for line in sale_move.line_ids.filtered(
-                lambda r: r.account_id.account_type == "asset_receivable"
-                and not r.reconciled
-            ):
-                new_line = MoveLine.create(
-                    self._pos_session_counterpart_line_vals(line, move=move)
-                )
-                to_reconcile[line.account_id.id] |= new_line
-                to_reconcile[line.account_id.id] |= line
-        move.action_post()
-        for _account, lines in to_reconcile.items():
-            lines.filtered(lambda aml: not aml.reconciled).reconcile()
-        self.reconcile_move_id = move
 
     def _pos_session_line_vals(self, move, amount=0, **kwargs):
         return {
