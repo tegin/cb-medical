@@ -22,3 +22,20 @@ class MedicalClinicalImpression(models.Model):
                 else False
             )
         return vals
+
+    def action_create_external_request(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "medical_procedure_external."
+            "medical_patient_create_procedure_external_act_window"
+        )
+        context = {
+            "active_id": self.patient_id.id,
+            "active_ids": self.patient_id.ids,
+            "active_model": "medical.patient",
+            "default_patient_id": self.patient_id.id,
+        }
+        if self.encounter_id:
+            context["default_encounter_id"] = self.encounter_id.id
+        action["context"] = context
+        return action

@@ -70,3 +70,44 @@ class TestMedicalClinicalImpression(TransactionCase):
         report = self.env[action.get("res_model")].browse(action.get("res_id"))
         self.assertFalse(report.medical_department_id)
         self.assertFalse(report.report_category_id)
+
+    def test_action_create_external_request(self):
+        impression = self.env["medical.clinical.impression"].create(
+            {
+                "patient_id": self.patient.id,
+                "specialty_id": self.specialty.id,
+            }
+        )
+        action = impression.action_create_external_request()
+        self.assertEqual(action["res_model"], "medical.patient.create.external.request")
+        self.assertEqual(action["target"], "new")
+        self.assertEqual(action["context"]["active_id"], self.patient.id)
+        self.assertEqual(action["context"]["default_patient_id"], self.patient.id)
+        self.assertNotIn("default_encounter_id", action["context"])
+
+    def test_action_create_external_request_encounter(self):
+        center = self.env["res.partner"].create(
+            {
+                "name": "Center 1",
+                "is_center": True,
+                "encounter_sequence_prefix": "C",
+            }
+        )
+        encounter = self.env["medical.encounter"].create(
+            {"patient_id": self.patient.id, "center_id": center.id}
+        )
+        impression = self.env["medical.clinical.impression"].create(
+            {
+                "patient_id": self.patient.id,
+                "encounter_id": encounter.id,
+                "specialty_id": self.specialty.id,
+            }
+        )
+        action = impression.action_create_external_request()
+        self.assertEqual(action["context"]["default_encounter_id"], encounter.id)
+        defaults = (
+            self.env[action["res_model"]]
+            .with_context(**action["context"])
+            .default_get(["encounter_id"])
+        )
+        self.assertEqual(defaults["encounter_id"], encounter.id)

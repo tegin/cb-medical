@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 CreuBlanca
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="medical_clinical_impression_simple_form_view" model="ir.ui.view">
+        <field
+            name="name"
+        >medical.clinical.impression.simple.form (in cb_medical_diagnostic_report)</field>
+        <field name="model">medical.clinical.impression</field>
+        <field
+            name="inherit_id"
+            ref="medical_clinical_impression.medical_clinical_impression_simple_form_view"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//button[@name='action_create_clinical_impression_report']/.."
+                position="inside"
+            >
+                <button
+                    name="action_create_external_request"
+                    class="btn btn-primary"
+                    type="object"
+                ><i class="fa fa-file-prescription" />  External Procedure</button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

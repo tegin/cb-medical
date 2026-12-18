@@ -97,6 +97,11 @@ msgid "Encounter"
 msgstr "Afiliació"
 
 #. module: cb_medical_diagnostic_report
+#: model_terms:ir.ui.view,arch_db:cb_medical_diagnostic_report.medical_clinical_impression_simple_form_view
+msgid "<i class=\"fa fa-file-prescription\"/>  External Procedure"
+msgstr "<i class=\"fa fa-file-prescription\"/>  Procediment extern"
+
+#. module: cb_medical_diagnostic_report
 #: model:ir.model,name:cb_medical_diagnostic_report.model_medical_encounter_create_diagnostic_report
 msgid "Generate report from encounter using a template"
 msgstr "Generar un informe desde una plantilla"
