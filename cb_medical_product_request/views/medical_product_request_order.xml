@@ -46,22 +46,9 @@
                 <attribute name="invisible">0</attribute>
             </field>
             <field name="duration_uom_id" position="after">
-                <field
-                    name="pharmacist_information"
-                    attrs="{'column_invisible': [('parent.category', '!=', 'discharge')]}"
-                />
-                <field
-                    name="diagnostic"
-                    attrs="{'column_invisible': [('parent.category', '!=', 'discharge')]}"
-                />
-                <field
-                    name="patient_information"
-                    attrs="{'column_invisible': [('parent.category', '!=', 'discharge')]}"
-                />
-            </field>
-            <field name="observations" position="attributes">
-                <attribute name="attrs">
-                    {'column_invisible': [('parent.category', '=', 'discharge')]}</attribute>
+                <field name="pharmacist_information" invisible="1" />
+                <field name="diagnostic" invisible="1" />
+                <field name="patient_information" invisible="1" />
             </field>
         </field>
     </record>
