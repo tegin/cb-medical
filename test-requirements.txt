@@ -9,7 +9,9 @@ odoo-addon-medical_base@git+https://github.com/tegin/medical-fhir.git@16.0#subdi
 odoo-addon-medical_certify@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_certify
 odoo-addon-medical_clinical_careplan@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_careplan
 odoo-addon-medical_clinical_condition@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_condition
+odoo-addon-medical_clinical_condition_encounter@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_condition_encounter
 odoo-addon-medical_clinical_impression@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_impression
+odoo-addon-medical_clinical_impression_encounter@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_impression_encounter
 odoo-addon-medical_clinical_procedure@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_procedure
 odoo-addon-medical_clinical_request_group@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_clinical_request_group
 odoo-addon-medical_diagnostic_report@git+https://github.com/tegin/medical-fhir.git@16.0#subdirectory=medical_diagnostic_report

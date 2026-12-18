@@ -18,6 +18,7 @@
         "fs_file",
         "medical_procedure_external",
         "medical_clinical_impression",
+        "medical_clinical_impression_encounter",
     ],
     "data": [
         "data/ir_parameter.xml",
@@ -29,6 +30,7 @@
         "views/medical_diagnostic_report.xml",
         "views/medical_report_category.xml",
         "views/medical_procedure_external_request_template.xml",
+        "views/medical_clinical_impression.xml",
         "reports/medical_diagnostic_report_template.xml",
         "reports/medical_report.xml",
         "wizards/medical_diagnostic_report_expand.xml",
